@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VIP Generosity Calculator</title>
+  <meta name="description" content="Calcule o percentual de generosity por cliente VIP com diagnóstico em tempo real." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+
+  <main class="page">
+
+    <header class="header">
+      <div class="header-inner">
+        <div class="logo">
+          <span class="logo-icon">♛</span>
+          <span class="logo-text">VIP<em>Calc</em></span>
+        </div>
+        <div class="header-badge">Internal Tool</div>
+      </div>
+    </header>
+
+    <section class="hero">
+      <p class="hero-eyebrow">Ferramenta interna · VIP Management</p>
+      <h1 class="hero-title">Generosity<br /><span>Calculator</span></h1>
+      <p class="hero-sub">Analise o percentual de generosity de cada cliente VIP e receba um diagnóstico instantâneo sobre a margem disponível.</p>
+    </section>
+
+    <div class="card-wrap">
+      <div class="card">
+
+        <!-- VIP Level -->
+        <div class="field-group">
+          <label class="field-label">VIP Level</label>
+          <div class="vip-pills" id="vip-pills">
+            <button class="vip-pill" data-level="16" data-limit="10" onclick="selectVip(this)">
+              <span class="pill-level">VIP 16</span>
+              <span class="pill-limit">máx 10%</span>
+            </button>
+            <button class="vip-pill" data-level="17" data-limit="10" onclick="selectVip(this)">
+              <span class="pill-level">VIP 17</span>
+              <span class="pill-limit">máx 10%</span>
+            </button>
+            <button class="vip-pill" data-level="18" data-limit="15" onclick="selectVip(this)">
+              <span class="pill-level">VIP 18</span>
+              <span class="pill-limit">máx 15%</span>
+            </button>
+            <button class="vip-pill" data-level="19" data-limit="20" onclick="selectVip(this)">
+              <span class="pill-level">VIP 19</span>
+              <span class="pill-limit">máx 20%</span>
+            </button>
+            <button class="vip-pill" data-level="20" data-limit="25" onclick="selectVip(this)">
+              <span class="pill-level">VIP 20</span>
+              <span class="pill-limit">máx 25%</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Username -->
+        <div class="field-group">
+          <label class="field-label" for="username">Username</label>
+          <input class="field-input" type="text" id="username" placeholder="Ex: player123" autocomplete="off" />
+        </div>
+
+        <!-- Financial inputs -->
+        <div class="fields-row">
+          <div class="field-group">
+            <label class="field-label" for="deposit">Total Deposits</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input class="field-input has-prefix" type="number" id="deposit" placeholder="0,00" min="0" step="0.01" />
+            </div>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="withdraw">Total Withdrawals</label>
+            <div class="input-wrap">
+              <span class="input-prefix">R$</span>
+              <input class="field-input has-prefix" type="number" id="withdraw" placeholder="0,00" min="0" step="0.01" />
+            </div>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="bonus">Total Bonus</label>
+          <div class="input-wrap">
+            <span class="input-prefix">R$</span>
+            <input class="field-input has-prefix" type="number" id="bonus" placeholder="0,00" min="0" step="0.01" />
+          </div>
+        </div>
+
+        <!-- Error messages -->
+        <p class="error-msg" id="err-fields">⚠ Preencha todos os campos e selecione um VIP Level.</p>
+        <p class="error-msg" id="err-net">⚠ O Net (Depósitos − Saques) deve ser positivo para calcular.</p>
+
+        <button class="calc-btn" onclick="calculate()">
+          <span>Calcular Generosity</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+
+      </div><!-- /.card -->
+
+      <!-- Result card -->
+      <div class="result-card" id="result-card">
+
+        <div class="result-header">
+          <div class="result-header-left">
+            <div class="status-indicator" id="status-dot"></div>
+            <div>
+              <div class="result-username" id="res-name">—</div>
+              <div class="result-meta" id="res-meta">VIP · Generosity</div>
+            </div>
+          </div>
+          <div class="result-vip-badge" id="res-vip">VIP —</div>
+        </div>
+
+        <div class="result-body">
+
+          <div class="gen-display">
+            <div class="gen-number" id="res-pct">—</div>
+            <div class="gen-info">
+              <div class="gen-label">Generosity atual</div>
+              <div class="gen-limit-label" id="res-limit">Limite: —</div>
+            </div>
+          </div>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+            <div class="progress-limit-marker" id="limit-marker"></div>
+          </div>
+          <div class="progress-labels">
+            <span>0%</span>
+            <span id="prog-limit-label">—</span>
+          </div>
+
+          <div class="metrics-row">
+            <div class="metric">
+              <div class="metric-label">Depósitos</div>
+              <div class="metric-value" id="m-dep">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Saques</div>
+              <div class="metric-value" id="m-wit">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Net</div>
+              <div class="metric-value" id="m-net">—</div>
+            </div>
+            <div class="metric">
+              <div class="metric-label">Bonus</div>
+              <div class="metric-value" id="m-bon">—</div>
+            </div>
+          </div>
+
+          <div class="diagnosis-box" id="diagnosis"></div>
+
+        </div>
+      </div><!-- /.result-card -->
+
+    </div><!-- /.card-wrap -->
+
+    <footer class="footer">
+      <p>VIP Generosity Calculator · Ferramenta interna</p>
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
