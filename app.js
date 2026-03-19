@@ -21,17 +21,48 @@ function fmt(n) {
   });
 }
 
+/* ── IMS paste parser ──
+   Handles formats like: R$2,235,501.00 | R$ 2,235,501.00 | 2,235,501.00 | 2235501.00
+   Commas are thousand separators, dot is decimal separator.
+── */
+function parseIMS(raw) {
+  // Strip R$, spaces, then remove commas (thousand sep) and parse
+  const cleaned = raw.replace(/R\$\s*/g, '').replace(/,/g, '').trim();
+  const val = parseFloat(cleaned);
+  return isNaN(val) ? NaN : val;
+}
+
+function attachPasteParser(id) {
+  const el = document.getElementById(id);
+  el.addEventListener('paste', (e) => {
+    e.preventDefault();
+    const pasted = (e.clipboardData || window.clipboardData).getData('text');
+    const val = parseIMS(pasted);
+    if (!isNaN(val)) {
+      el.value = val.toFixed(2);
+    } else {
+      // fallback: paste raw so user can fix manually
+      el.value = pasted.replace(/R\$\s*/g, '').trim();
+    }
+  });
+}
+
+// Attach to all financial fields
+attachPasteParser('deposit');
+attachPasteParser('withdraw');
+attachPasteParser('bonus');
+
 /* ── Main calculation ── */
 function calculate() {
   // Hide errors
   document.getElementById('err-fields').style.display = 'none';
   document.getElementById('err-net').style.display   = 'none';
 
-  // Read inputs
+  // Read inputs — support both plain numbers and IMS format typed directly
   const username = document.getElementById('username').value.trim();
-  const deposit  = parseFloat(document.getElementById('deposit').value);
-  const withdraw = parseFloat(document.getElementById('withdraw').value);
-  const bonus    = parseFloat(document.getElementById('bonus').value);
+  const deposit  = parseIMS(document.getElementById('deposit').value);
+  const withdraw = parseIMS(document.getElementById('withdraw').value);
+  const bonus    = parseIMS(document.getElementById('bonus').value);
 
   // Validate: all fields + VIP selected
   if (!username || isNaN(deposit) || isNaN(withdraw) || isNaN(bonus) || !selectedLevel) {
